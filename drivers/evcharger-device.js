@@ -738,7 +738,7 @@ class evChargerDevice extends Homey.Device {
         }
 
         if (capability === 'goe_transaction' && previousValue !== value) {
-          pendingTriggers.push({ type: 'transaction', value, transactionName: nextValues.goe_transaction_name });
+          pendingTriggers.push({ type: 'transaction', value });
         }
       }
 
@@ -748,7 +748,7 @@ class evChargerDevice extends Homey.Device {
         }
 
         if (pendingTrigger.type === 'transaction') {
-          await this.triggerTransactionChanged(status, pendingTrigger.value, pendingTrigger.transactionName);
+          await this.triggerTransactionChanged(status, pendingTrigger.value);
         }
       }
     } catch (error) {
