@@ -58,5 +58,8 @@
   },
   "1.7.5": {
     "en": "FIX: Allow 22kW targer_power."
+  },
+  "1.7.6": {
+    "en": "FIX: Transaction Changed triggered some time incorrectly"
   }
 }
