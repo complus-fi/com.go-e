@@ -789,6 +789,7 @@ class evChargerDevice extends Homey.Device {
     const normalizedMode = typeof mode === 'string' ? mode.trim() : '';
 
     const context = {
+      maxAmps: this.maxAmps,
       status: this.lastStatus,
       spl3Threshold: DEFAULT_SPL3_THRESHOLD_W,
       targetPower: this.getCapabilityValue('target_power')
