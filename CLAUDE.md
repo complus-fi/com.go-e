@@ -6,11 +6,6 @@ changes the base URL and adds a Bearer token. Runtime code is in `drivers/` and 
 pairing and device logic is in `drivers/evcharger-driver.js` and `drivers/evcharger-device.js`, and
 driver-specific manifests and settings in each driver folder.
 
-## Non-negotiables
-
-- Never edit `app.json` — it is generated. Edit `.homeycompose/**` or `drivers/*/*.compose.json`.
 - Keep `MAPPINGS.md` synchronized whenever mapping/capability behavior in `lib/mappings.js`,
   `lib/go-eCharger-API-v2.js`, or `drivers/evcharger-device.js` changes.
-- Charger polling is the source of truth for charger state (the go-e app or another controller may
-  change settings). Don't cache local state as authoritative; let the next poll reconcile.
-- Prefix custom capabilities with `goe_`.
+- Custom capability prefix: `goe_`.
