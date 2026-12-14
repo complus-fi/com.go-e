@@ -61,5 +61,8 @@
   },
   "1.7.6": {
     "en": "FIX: Transaction Changed triggered some time incorrectly"
+  },
+  "1.7.7": {
+    "en": "FIX: Steadier phase switching for target power, single phase capped at 16 A."
   }
 }
