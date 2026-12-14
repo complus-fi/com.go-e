@@ -36,7 +36,7 @@ Primary sources:
 | `measure_voltage`             | Read         | `nrg`, `pha`                            | Phase-aware input voltage calculation                                                                                            | 3-phase uses `sqrt(3)` scaling                                                  |
 | `measure_voltage.output`      | Read         | `nrg`, `pha`                            | Phase-aware output voltage calculation                                                                                           | Returns `0` when no output phases                                               |
 | `measure_power.max`           | Local read   | none                                    | Tracks session max of `measure_power` while connected                                                                            | Reset to `0` when previous state is `plugged_out`                               |
-| `target_power`                | Read + write | `amp`, `psm` (+ `psh`)                  | Read: `psm===1 ? amp*230 : amp*690`. Write: `<0` rejected, `0` -> no write, `>0` -> `{psm, amp}` (see Phase Selection)          | `amp` is floored and clamped `6..maxAmps` (`maxAmps` from `ama`, default `16`)  |
+| `target_power`                | Read + write | `amp`, `psm` (+ `psh`)                  | Read: `psm===1 ? amp*230 : amp*690`. Write: `<0` rejected, `0` -> no write, `>0` -> `{psm, amp}` (see Phase Selection)          | `amp` floored, clamped `6..maxAmps` (`maxAmps` from `ama`, default 16; 1-phase max 16) |
 | `goe_charger_mode`            | Read + write | `lmo`, `fup`, `awe` (+ write extras)    | Maps mode combinations to enum and back                                                                                          | Write adds `psm`; PV-surplus modes also add `pgt=-200`, `frm=2`, `spl3=4140`    |
 | `goe_transaction`             | Read + write | `trx`, dynamic `c0i..c9i`, `c0n..c9n`   | Read maps `trx` to dynamic enum value IDs. Write accepts `anonymous` or configured card IDs and writes numeric `trx`             | `no_auth` is read-only                                                          |
 | `goe_transaction_name`        | Local read   | dynamic `trx` + card name keys          | Resolved from current transaction/card slot                                                                                      | Refreshed after local transaction writes and on connected-state polls           |
@@ -80,9 +80,9 @@ Mode to API values:
 Applies when the app forces the phase mode: `target_power` writes and selecting `basic_charging`.
 PV-surplus modes leave switching to the charger (`psm=0`, `spl3=4140`, the charger's own `psh`).
 
-- Three-phase minimum: `6 A * 690 V = 4140 W`. Single-phase maximum: `maxAmps * 230 V` (3680 W at 16 A, 7360 W at 32 A).
+- Three-phase minimum: `6 A * 690 V = 4140 W`. Single-phase maximum: `16 A * 230 V = 3680 W` on every model (single-phase `amp` is capped at `min(maxAmps, 16)`), because the charger can't tell the car's own single-phase limit.
 - Current `psm=2`: stay on three phases until the target is below `4140 - psh` W, then `psm=1`.
-- Otherwise (`psm` 1, 0 or unknown): `psm=2` only when the target is above the single-phase maximum and at least 4140 W; else `psm=1`.
+- Otherwise (`psm` 1, 0 or unknown): `psm=2` when the target is at least 4140 W; else `psm=1`.
 - `psh` is read from the charger (phaseSwitchHysteresis); default `500` when missing or invalid.
 - Inside the band on three phases the charger delivers 4140 W, more than the target.
 
